@@ -1,93 +1,82 @@
-# ai-course-project
+# Дайджест MCP и Skills
 
+Приложение по домашнему заданию № 3: регулярно собирает дайджест новых **MCP-серверов** и **Skills** из открытых источников, персонализирует выдачу под задачи и приоритеты пользователя и доставляет её — в веб-интерфейс и в консоль — по кнопке «Запустить сейчас» и по cron-расписанию.
 
+Стек: **TypeScript + Svelte** (за nginx в контейнере) · **Rust + Axum** (бэкенд) · **PostgreSQL** · **Docker Compose**.
 
-## Getting started
+## Быстрый старт
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Нужны только [Docker](https://docs.docker.com/get-docker/) и Docker Compose (в Windows/WSL2 включите WSL-интеграцию в Docker Desktop).
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://git.culab.ru/i.kuligin/ai-course-project.git
-git branch -M main
-git push -uf origin main
+```bash
+git clone <адрес репозитория>
+cd ai-course-project
+cp .env.example .env
+docker compose up --build     # первая сборка бэкенда занимает несколько минут
 ```
 
-## Integrate with your tools
+Откройте `http://localhost:8080` — при первом запуске приложение покажет онбординг.
 
-* [Set up project integrations](https://git.culab.ru/i.kuligin/ai-course-project/-/settings/integrations)
+Первый запуск соберёт живые данные из MCP Registry (`registry.modelcontextprotocol.io`) и открытых репозиториев с `SKILL.md`; нужен доступ в интернет из контейнера бэкенда.
 
-## Collaborate with your team
+## Первый запуск и настройки
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+1. **Роль** — например «разработчик, добавляющий интеграционные тесты».
+2. **Задачи и приоритеты** (1–10, выше — важнее) с ключевыми словами через запятую: по ним находятся совпадения в названиях и описаниях находок.
+3. **Расписание** — cron-выражение и таймзона IANA (по умолчанию «понедельник в 09:00 Europe/Moscow»: `0 9 * * mon`). Для проверки задайте `* * * * *` — сбор раз в минуту.
+4. Нажмите **«Запустить сейчас»** — дайджест появится на дашборде и в консоли (`docker compose logs backend`).
 
-## Test and Deploy
+Всё это можно поменять позже: кнопка **«Настройки»** в шапке. Настройки хранятся в PostgreSQL и переживают перезапуск контейнеров — править код не нужно.
 
-Use the built-in continuous integration in GitLab.
+**Бонус.** В форме настроек есть блок «Настройка из промпта»: опишите задачи свободным текстом («Сейчас добавляю интеграционные тесты…»), приложение извлечёт темы и приоритеты, покажет предпросмотр и подставит их в форму.
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+## Где что смотреть
 
-***
+| Что | Где |
+|---|---|
+| Дайджест | дашборд на `http://localhost:8080` |
+| Кнопка «Запустить сейчас» | шапка дашборда |
+| Смена задач, приоритетов, расписания | «Настройки» → форма |
+| Консольный вывод каждого запуска | `docker compose logs backend` (обязательный вывод в консоль) |
+| История запусков (вручную / по расписанию) | блок «История запусков» внизу дашборда |
+| Данные | том `pgdata` (контейнер `db`) |
 
-# Editing this README
+## Примеры двух профилей
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Папка [`docs/examples`](docs/examples) содержит общий набор находок и две подборки для разных профилей («интеграционные тесты» и «дежурство по сервису») с таблицей: какие приоритеты поменяли и какая карточка из-за этого поднялась, опустилась или осталась на месте. Примеры сгенерированы тем же кодом ранжирования: `cargo run --bin digest-examples` из `backend/`.
 
-## Suggestions for a good README
+## Как устроен отбор
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+1. **Сбор.** Реестр MCP (активные последние версии, до 10 страниц) и курируемый список `SKILL.md`-репозиториев. Из каждого источника берутся название, описание, ссылка и дата публикации/релиза; дубликаты (по нормализованному URL или идентификатору реестра) сливаются в одну карточку со списком источников.
+2. **Свежесть.** Остаются находки с датой в пределах периода (`days`). Дата, которой нет в источнике, помечается «дата неизвестна»; показ таких карточек отключается галочкой. Будущие и некорректные даты исключаются всегда.
+3. **Ранжирование.** Свойство, определяющее место карточки в выдаче, — **максимальный приоритет совпавшей задачи**: он доминирует над количеством совпадений. Дальше учитывается число совпавших слов (с капом) и свежесть. У каждой карточки — объяснение, какая задача совпала и по каким словам. Карточки без совпадений остаются в конце выдачи с нулевой оценкой. Если ничего не нашлось — «За этот период подходящих обновлений нет».
+4. **Оценка выражает совпадение с вашими задачами, а не качество или безопасность находки.** Описания берутся из источников как есть; содержимое источников не исполняется.
 
-## Name
-Choose a self-explaining name for your project.
+## Структура
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+```
+docker-compose.yml      # db + backend + frontend, сети backend-db и backend-frontend
+.env.example            # шаблон окружения (копировать в .env)
+backend/                # Rust: Axum API, сбор, ранжирование, планировщик
+  src/                  #   каждая логика — отдельный модуль с юнит-тестами
+  migrations/           #   SQL-миграции PostgreSQL
+frontend/               # Svelte + TypeScript, nginx, Dockerfile (multi-stage)
+docs/examples/          # примеры двух профилей + общий набор находок
+docs/run-log.md         # журнал: ручной запуск и два автоматических по cron
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Сети изолированы: PostgreSQL доступен только бэкенду (`backend-db`), на хост публикуется единственный порт nginx фронтенда; API доступен через nginx (`/api/` → бэкенд).
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## Разработка без Docker
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+```bash
+# бэкенд: нужен запущенный PostgreSQL и DATABASE_URL в окружении
+cd backend && cargo test && cargo run
+# фронтенд: дев-сервер с прокси /api на localhost:8080
+cd frontend && npm install && npm run dev
+```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## Известные ограничения
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- Источников Skills — курируемый список, а не полный каталог; дата коммита не считается датой релиза.
+- При недоступности одного источника сбор продолжается, но статус запуска становится `partial` с предупреждениями; при недоступности всех — `error`, «отсутствие находок» не утверждается.

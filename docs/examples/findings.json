@@ -1,0 +1,48 @@
+[
+  {
+    "kind": "Skill",
+    "name": "test-fixtures",
+    "description": "Помогает подготовить исходные данные для интеграционных тестов: генерирует и обновляет фикстуры",
+    "url": "https://github.com/anthropics/skills/tree/main/skills/test-fixtures",
+    "date": "2026-12-12T10:00:00Z",
+    "date_kind": "publication",
+    "sources": [
+      "https://github.com/anthropics/skills/tree/main/skills/test-fixtures"
+    ]
+  },
+  {
+    "kind": "MCP",
+    "name": "io.github.demo/logs-server",
+    "description": "Позволяет искать записи логов по идентификатору запроса и собирать трейсовые цепочки",
+    "url": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.demo%2Flogs-server/versions/1.2.0",
+    "registry_id": "io.github.demo/logs-server",
+    "date": "2026-12-11T08:30:00Z",
+    "date_kind": "registry publication",
+    "sources": [
+      "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.demo%2Flogs-server/versions/1.2.0"
+    ]
+  },
+  {
+    "kind": "Skill",
+    "name": "release-notes",
+    "description": "Группирует изменения для публикации списка обновлений и черновиков релизов",
+    "url": "https://github.com/anthropics/skills/tree/main/skills/release-notes",
+    "date": "2026-12-10T12:00:00Z",
+    "date_kind": "publication",
+    "sources": [
+      "https://github.com/anthropics/skills/tree/main/skills/release-notes"
+    ]
+  },
+  {
+    "kind": "MCP",
+    "name": "io.github.demo/ci-analyst",
+    "description": "Разбирает падения pipeline в CI и предлагает точечные исправления тестов",
+    "url": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.demo%2Fci-analyst/versions/0.4.1",
+    "registry_id": "io.github.demo/ci-analyst",
+    "date": "2026-12-12T16:45:00Z",
+    "date_kind": "registry publication",
+    "sources": [
+      "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.demo%2Fci-analyst/versions/0.4.1"
+    ]
+  }
+]

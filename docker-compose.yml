@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Скопируйте .env.example в .env и заполните значения}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Скопируйте .env.example в .env и заполните значения}
+      POSTGRES_DB: ${POSTGRES_DB:?Скопируйте .env.example в .env и заполните значения}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - backend-db
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      RUST_LOG: ${RUST_LOG:-info}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend-db
+      - backend-frontend
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${DIGEST_PORT:-8080}:80"
+    depends_on:
+      - backend
+    networks:
+      - backend-frontend
+
+volumes:
+  pgdata:
+
+networks:
+  backend-db:
+  backend-frontend:

@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS settings (
+    id SMALLINT PRIMARY KEY DEFAULT 1,
+    data JSONB NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS runs (
+    id BIGSERIAL PRIMARY KEY,
+    trigger_type TEXT NOT NULL,
+    started_at TIMESTAMPTZ NOT NULL,
+    finished_at TIMESTAMPTZ,
+    status TEXT NOT NULL DEFAULT 'ok',
+    collected INTEGER NOT NULL DEFAULT 0,
+    cards JSONB NOT NULL DEFAULT '[]',
+    text TEXT NOT NULL DEFAULT '',
+    delivery TEXT NOT NULL DEFAULT '',
+    warnings JSONB NOT NULL DEFAULT '[]'
+);
